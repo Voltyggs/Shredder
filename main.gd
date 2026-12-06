@@ -1,19 +1,17 @@
 extends Node2D
 
 var notes = [
-	[1, 6, 11],
-	[2, 7, 12],
-	[3, 8, 13],
-	[4, 9, 14],
-	[5, 10, 16]
+	[2, 8, 10, 14, 18, 22, 24, 26, 27, 29, 31, 32],
+	[3, 7, 9, 12, 15, 17, 19, 22, 25, 26, 28, 30, 31],
+	[4, 6, 12, 16, 17, 20, 23, 25, 26, 28, 30.5, 31],
+	[5, 10, 14, 21, 23, 24, 26, 27.5, 29, 31, 32]
 ]
 
-# Called when the node enters the scene tree for the first time.
+var score = 0
+
 func _ready() -> void:
 	pass
 
-
-# Called every frame. 'delta' is the elapsed time since the previous frame.
 func _process(delta: float) -> void:
 	queue_redraw()
 	for i in 4:
@@ -44,16 +42,26 @@ func _draw() -> void:
 			var start = Vector2(100 * i + 200, y)
 			var end = Vector2(100 * (i+1) + 200, y)
 			draw_line(start, end, Color.WHITE, 5)
+	
+	draw_string(ThemeDB.fallback_font, Vector2(720, 360), "Score : " + str(score), HORIZONTAL_ALIGNMENT_LEFT, -1, 48)
 
 func _handle_lane_press(lane: int) -> void:
 	var lane_notes = notes[lane - 1]
 	if lane_notes.is_empty():
 		return
 	var note = lane_notes[0]
-	if abs($Conductor.beat - note) < 1:
+	var diff = abs($Conductor.beat - note)
+	if diff < .25:
+		score += 10
+		lane_notes.pop_front()
+	elif diff < .5:
+			score += 5
+			lane_notes.pop_front()
+	elif diff < 1:
+		score += 1
 		lane_notes.pop_front()
 	queue_redraw()
-
+	print(score)
 
 func _unhandled_key_input(event: InputEvent) -> void:
 	if event.is_action_pressed("1"):
