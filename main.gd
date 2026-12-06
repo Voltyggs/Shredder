@@ -1,12 +1,20 @@
 extends Node2D
 
 var notes = [
-	[2, 8, 10, 14, 18, 22, 24, 26, 27, 29, 31, 32],
+	[2, 8, 14, 18, 22, 24, 26, 27, 29, 31, 32],
 	[3, 7, 9, 12, 15, 17, 19, 22, 25, 26, 28, 30, 31],
 	[4, 6, 12, 16, 17, 20, 23, 25, 26, 28, 30.5, 31],
 	[5, 10, 14, 21, 23, 24, 26, 27.5, 29, 31, 32]
 ]
 
+var longnotes = [
+	[[10, 2], ], #[note, length]
+	[],
+	[],
+	[]
+]
+var holding_state = [false, false, false, false]
+var press_offset = [null, null, null, null]
 var score = 0
 
 func _ready() -> void:
@@ -26,23 +34,34 @@ func _process(delta: float) -> void:
 func _draw() -> void:
 	for i in 5:
 		var start = Vector2(100 * i + 200, 0)
-		var end = Vector2(100* i + 200, 720)
+		var end = Vector2(100 * i + 200, 720)
 		draw_line(start, end, Color.MAGENTA, 3)
 		if i < 4:
-			var label_pos = Vector2(100 * (i+0.5) + 200, 620 + 30)
-			draw_string(ThemeDB.fallback_font, label_pos, str(i+1), HORIZONTAL_ALIGNMENT_CENTER)
-		
-	var judge_start = Vector2(197,620) # not 200 to compensate for the magenta width
-	var judge_end = Vector2(100 * 4 + 201 , 620) # same here
+			var label_pos = Vector2(100 * (i + 0.5) + 200, 620 + 30)
+			draw_string(ThemeDB.fallback_font, label_pos, str(i + 1), HORIZONTAL_ALIGNMENT_CENTER)
+
+	for lane in 4:
+		for hold in longnotes[lane]:
+			var long_note_start = hold[0]
+			var long_note_end = long_note_start + hold[1]
+			var long_note_top = 620 + 100 * ($Conductor.beat - long_note_end)
+			var long_note_bottom = min(620 + 100 * ($Conductor.beat - long_note_start), 620)
+			if long_note_top < 620:
+				var in_hold = $Conductor.beat >= long_note_start and $Conductor.beat <= long_note_end
+				var hold_colour = Color.GREEN if holding_state[lane] and in_hold else Color(1, 1, 1, 0.4)
+				draw_rect(Rect2(100 * lane + 200, long_note_top, 100, long_note_bottom - long_note_top), hold_colour)
+
+	var judge_start = Vector2(197, 620)
+	var judge_end = Vector2(100 * 4 + 201, 620)
 	draw_line(judge_start, judge_end, Color.ALICE_BLUE, 5)
 
 	for i in 4:
 		for note in notes[i]:
 			var y = 620 + 100 * ($Conductor.beat - note)
 			var start = Vector2(100 * i + 200, y)
-			var end = Vector2(100 * (i+1) + 200, y)
+			var end = Vector2(100 * (i + 1) + 200, y)
 			draw_line(start, end, Color.WHITE, 5)
-	
+
 	draw_string(ThemeDB.fallback_font, Vector2(720, 360), "Score : " + str(score), HORIZONTAL_ALIGNMENT_LEFT, -1, 48)
 
 func _handle_lane_press(lane: int) -> void:
@@ -72,3 +91,21 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		_handle_lane_press(3)
 	if event.is_action_pressed("4"):
 		_handle_lane_press(4)
+	for lane in 4:
+		if event.is_action_pressed(str(lane + 1)):
+			holding_state[lane] = true
+		if event.is_action_released(str(lane + 1)):
+			holding_state[lane] = false
+	for lane in 4:
+			if event.is_action_pressed(str(lane + 1)) and not longnotes[lane].is_empty():
+				var offset = $Conductor.beat - longnotes[lane][0][0]
+				if abs(offset) < 1.0:
+					press_offset[lane] = offset
+			if event.is_action_released(str(lane + 1)) and press_offset[lane] != null:
+				var hold = longnotes[lane][0]
+				var end_offset = $Conductor.beat - (hold[0] + hold[1])
+				var penalty = max(0.0, -press_offset[lane]) + max(0.0, end_offset)
+				score += int(max(0.0, 50.0 - penalty * 25.0))
+				longnotes[lane].pop_front()
+				press_offset[lane] = null
+			
