@@ -11,9 +11,13 @@ config_version=5
 [application]
 
 config/name="Shredder"
-run/main_scene="uid://cdnffonsuffq5"
+run/main_scene="uid://c3oyv6vqsyopb"
 config/features=PackedStringArray("4.7", "Mobile")
 config/icon="res://icon.svg"
+
+[autoload]
+
+Globals="*uid://bye2fqmtpo1iv"
 
 [display]
 

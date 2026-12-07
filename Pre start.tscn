@@ -1,0 +1,91 @@
+[gd_scene format=3 uid="uid://bomy1j5kfjymr"]
+
+[ext_resource type="Script" uid="uid://c3a61nndpydv3" path="res://pre_start.gd" id="1_oxvpp"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_xfjln"]
+bg_color = Color(0, 0, 0, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_oxvpp"]
+bg_color = Color(0.6, 1, 0.6, 1)
+
+[node name="PreStart" type="Control" unique_id=1346830947]
+custom_minimum_size = Vector2(300, 30)
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 211.0
+offset_top = 213.0
+offset_right = 211.0
+offset_bottom = 213.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_oxvpp")
+
+[node name="HSlider" type="HSlider" parent="." unique_id=1641089092]
+custom_minimum_size = Vector2(300, 30)
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -303.0
+offset_top = -248.0
+offset_right = -103.0
+offset_bottom = -127.0
+grow_horizontal = 2
+grow_vertical = 2
+max_value = 300.0
+
+[node name="Button" type="Button" parent="." unique_id=660367902]
+layout_mode = 0
+offset_left = 323.0
+offset_top = 206.0
+offset_right = 560.0
+offset_bottom = 294.0
+theme_override_font_sizes/font_size = 64
+theme_override_styles/normal = SubResource("StyleBoxFlat_xfjln")
+text = "Start"
+
+[node name="Panel" type="Panel" parent="." unique_id=1557142409]
+z_index = -1
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -207.0
+offset_top = -214.0
+offset_right = -207.0
+offset_bottom = -214.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_oxvpp")
+
+[node name="Invert" type="Button" parent="." unique_id=967265904]
+layout_mode = 0
+offset_left = 361.0
+offset_top = 304.0
+offset_right = 524.0
+offset_bottom = 374.0
+text = "Invert bpm"
+
+[node name="RandomBPM" type="Button" parent="." unique_id=1564581840]
+layout_mode = 0
+offset_left = 362.0
+offset_top = 381.0
+offset_right = 523.0
+offset_bottom = 416.0
+text = "Random BPM mode
+"
+
+[connection signal="value_changed" from="HSlider" to="." method="_on_h_slider_value_changed"]
+[connection signal="pressed" from="Button" to="." method="_on_button_pressed"]
+[connection signal="pressed" from="Invert" to="." method="_on_invert_pressed"]
+[connection signal="pressed" from="RandomBPM" to="." method="_on_random_bpm_pressed"]
+[connection signal="pressed" from="RandomBPM" to="." method="_on_invert_pressed"]

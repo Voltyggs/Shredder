@@ -1,6 +1,6 @@
 extends AudioStreamPlayer
 
-@export var bpm = 120
+@export var bpm = Globals.bpm
 
 var beat := 0.0
 
@@ -12,4 +12,4 @@ func _ready() -> void:
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 func _process(delta: float) -> void:
-	beat = get_playback_position() * bpm / 60
+	beat = get_playback_position() * Globals.bpm / 60

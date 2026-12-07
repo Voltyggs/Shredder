@@ -16,11 +16,17 @@ var longnotes = [
 var holding_state = [false, false, false, false]
 var press_offset = [null, null, null, null]
 var score = 0
-
-func _ready() -> void:
-	pass
+var timer := 0.0
+var delta := 0.0
+var bpm_tween: Tween
 
 func _process(delta: float) -> void:
+	if Globals.random_bpm == true:
+		timer += delta
+	if timer >= 0.5:
+		timer -= 0.5
+		set_bpm_gradual(biased_value())
+		print("current bpm: " + str(Globals.bpm))
 	queue_redraw()
 	for i in 4:
 		var lane = notes[i]
@@ -30,7 +36,18 @@ func _process(delta: float) -> void:
 				lane.pop_front()
 			else:
 				break
+
+func biased_value() -> float: #biased random value
+	if randf() < 0.6:
+		return round(clamp(randfn(150.0, 40.0), -10.0, 100.0))
+	return round(randf_range(-20.0, -1.0))
 	
+func set_bpm_gradual(new_bpm: float) -> void:
+	if bpm_tween:
+		bpm_tween.kill()
+	bpm_tween = create_tween()
+	bpm_tween.tween_property(Globals, "bpm", new_bpm, 0.5)
+
 func _draw() -> void:
 	for i in 5:
 		var start = Vector2(100 * i + 200, 0)
@@ -63,6 +80,8 @@ func _draw() -> void:
 			draw_line(start, end, Color.WHITE, 5)
 
 	draw_string(ThemeDB.fallback_font, Vector2(720, 360), "Score : " + str(score), HORIZONTAL_ALIGNMENT_LEFT, -1, 48)
+	
+	draw_string(ThemeDB.fallback_font, Vector2(60, 100), "BPM : " + str(Globals.bpm), HORIZONTAL_ALIGNMENT_LEFT, -1, 24)
 
 func _handle_lane_press(lane: int) -> void:
 	var lane_notes = notes[lane - 1]

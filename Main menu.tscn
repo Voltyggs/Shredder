@@ -1,0 +1,91 @@
+[gd_scene format=3 uid="uid://c3oyv6vqsyopb"]
+
+[ext_resource type="Script" uid="uid://bl0aldjikx67f" path="res://main_menu.gd" id="1_7jlr6"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_7mycd"]
+bg_color = Color(0.066958755, 0.46862477, 0.7527969, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+shadow_size = 6
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_xfjln"]
+bg_color = Color(0.6, 1, 0.6, 1)
+
+[node name="MainMenu" type="Control" unique_id=1193720176]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_7jlr6")
+
+[node name="VBoxContainer" type="VBoxContainer" parent="." unique_id=1646052147]
+layout_mode = 1
+anchors_preset = 4
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_top = -108.75
+offset_right = 323.0
+offset_bottom = 108.75
+grow_vertical = 2
+theme_override_constants/separation = 25
+
+[node name="Start" type="Button" parent="VBoxContainer" unique_id=2121124600]
+layout_mode = 2
+theme_override_font_sizes/font_size = 35
+theme_override_styles/normal = SubResource("StyleBoxFlat_7mycd")
+text = "Start game"
+
+[node name="Options" type="Button" parent="VBoxContainer" unique_id=1262958744]
+layout_mode = 2
+theme_override_font_sizes/font_size = 35
+theme_override_styles/normal = SubResource("StyleBoxFlat_7mycd")
+text = "Options
+"
+
+[node name="Exit" type="Button" parent="VBoxContainer" unique_id=1211956431]
+layout_mode = 2
+theme_override_font_sizes/font_size = 35
+theme_override_styles/normal = SubResource("StyleBoxFlat_7mycd")
+text = "Exit"
+
+[node name="Panel" type="Panel" parent="." unique_id=385523350]
+z_index = -1
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_xfjln")
+
+[node name="RichTextLabel" type="RichTextLabel" parent="Panel" unique_id=605940538]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -289.0
+offset_top = -288.0
+offset_right = 569.0
+offset_bottom = 285.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/default_color = Color(0, 0, 0, 1)
+theme_override_colors/font_selected_color = Color(0, 0, 0, 1)
+theme_override_font_sizes/normal_font_size = 91
+text = "BULL
+AND
+SHIT
+🔥🔥🔥🔥"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[connection signal="pressed" from="VBoxContainer/Start" to="." method="_on_start_pressed"]
+[connection signal="pressed" from="VBoxContainer/Options" to="." method="_on_options_pressed"]
+[connection signal="pressed" from="VBoxContainer/Exit" to="." method="_on_exit_pressed"]
