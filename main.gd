@@ -16,6 +16,7 @@ var longnotes = [
 	
 var holding_state = [false, false, false, false]
 var press_offset = [null, null, null, null]
+var lane_flash = [0.0,0.0,0.0,0.0]
 var pause_menu = preload("res://pausemenu.tscn").instantiate()
 var pause_layer = CanvasLayer.new()
 var score = 0
@@ -43,7 +44,7 @@ func _ready() -> void:
 	add_child(hud_layer)
 	
 	hud_labels = [score_label, high_label, bpm_label]
-	hud_home = [Vector2(720, 312), Vector2(720, 276), Vector2(30, 76)]
+	hud_home = [Vector2(720, 312), Vector2(720, 276), Vector2(18, 76)]
 	hud_stack = [Vector2(550, 180), Vector2(525, 242), Vector2(550, 286)]
 	var sizes = [48, 32, 24]
 	for i in 3:
@@ -76,6 +77,8 @@ func _process(delta: float) -> void:
 		timer -= 0.5
 		set_bpm_gradual(biased_value())
 	queue_redraw()
+	for i in 4:
+		lane_flash[i] = max(0, lane_flash[i] - delta)
 	bpm_label.text = "BPM: " + str(Globals.bpm)
 	high_label.text = "High score: " + str(Globals.high_score)
 	score_label.text = "Score: " + str(score)
@@ -98,6 +101,9 @@ func _input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel"):
 		get_tree().paused = not get_tree().paused
 		pause_menu.visible = get_tree().paused
+	if event.is_action_pressed("restart"):
+		get_tree().paused = false
+		get_tree().reload_current_scene()
 
 func biased_value() -> float:
 	if randf() < 0.6:
@@ -130,7 +136,11 @@ func _end_game() -> void:
 func _draw() -> void:
 	draw_rect(Rect2(0, 0, 1280, 720), Color(0.159, 0.385, 0.307, 1.0))
 	for i in 4:
-		draw_rect(Rect2(100 * i + 200, 0, 100, 720), Color(0.173, 0.299, 0.423, 1.0))
+		
+		var base = Color(0.173, 0.299, 0.423, 1.0)
+		var glow = Color(0.4, 0.7, 0.9, 1.0)
+		var lit = holding_state[i] or lane_flash[i] > 0
+		draw_rect(Rect2(100 * i + 200, 0, 100, 720), glow if lit else base)
 	for i in 4:
 		var label_pos = Vector2(100 * (i + 0.5) + 200, 620 + 30)
 		draw_string(ThemeDB.fallback_font, label_pos, str(i + 1), HORIZONTAL_ALIGNMENT_CENTER)
@@ -160,6 +170,7 @@ func _draw() -> void:
 
 func _handle_lane_press(lane: int) -> void:
 	var lane_notes = notes[lane - 1]
+	lane_flash[lane-1] = .15
 	if lane_notes.is_empty():
 		return
 	var note = lane_notes[0]
