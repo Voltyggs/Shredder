@@ -12,6 +12,10 @@ corner_radius_bottom_left = 10
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_oxvpp"]
 bg_color = Color(0.6, 1, 0.6, 1)
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_xqwsd"]
+bg_color = Color(0, 0, 0, 0.80784315)
+corner_radius_top_left = 48
+
 [node name="PreStart" type="Control" unique_id=1346830947]
 custom_minimum_size = Vector2(300, 30)
 layout_mode = 3
@@ -85,8 +89,19 @@ offset_bottom = 416.0
 text = "Random BPM mode
 "
 
+[node name="Menu" type="Button" parent="." unique_id=179269792]
+layout_mode = 0
+offset_left = 787.0
+offset_top = 414.0
+offset_right = 1072.0
+offset_bottom = 507.0
+theme_override_font_sizes/font_size = 36
+theme_override_styles/normal = SubResource("StyleBoxFlat_xqwsd")
+text = "Back to menu"
+
 [connection signal="value_changed" from="HSlider" to="." method="_on_h_slider_value_changed"]
 [connection signal="pressed" from="Button" to="." method="_on_button_pressed"]
 [connection signal="pressed" from="Invert" to="." method="_on_invert_pressed"]
-[connection signal="pressed" from="RandomBPM" to="." method="_on_random_bpm_pressed"]
 [connection signal="pressed" from="RandomBPM" to="." method="_on_invert_pressed"]
+[connection signal="pressed" from="RandomBPM" to="." method="_on_random_bpm_pressed"]
+[connection signal="pressed" from="Menu" to="." method="_on_menu_pressed"]

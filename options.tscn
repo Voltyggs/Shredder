@@ -20,6 +20,10 @@ corner_radius_bottom_left = 10
 corner_detail = 4
 expand_margin_left = 20.0
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_n54nh"]
+bg_color = Color(0, 0, 0, 0.80784315)
+corner_radius_top_left = 48
+
 [node name="Options" type="Control" unique_id=572799073]
 layout_mode = 3
 anchors_preset = 15
@@ -55,4 +59,15 @@ max_value = 1.0
 step = 0.05
 value = 0.5
 
+[node name="Menu" type="Button" parent="." unique_id=574105024]
+layout_mode = 0
+offset_left = 962.0
+offset_top = 590.0
+offset_right = 1280.0
+offset_bottom = 722.0
+theme_override_font_sizes/font_size = 43
+theme_override_styles/normal = SubResource("StyleBoxFlat_n54nh")
+text = "Back to menu"
+
 [connection signal="value_changed" from="SoundSlider" to="." method="_on_sound_slider_value_changed"]
+[connection signal="pressed" from="Menu" to="." method="_on_menu_pressed"]
