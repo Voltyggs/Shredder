@@ -32,11 +32,13 @@ var hud_labels = []
 var hud_home = []
 var hud_stack = []
 var hud_tween: Tween
+var health := 100
+var health_enabled = Globals.health_enabled
 
 func _ready() -> void:
 	pause_layer.layer = 10
 	pause_layer.process_mode = Node.PROCESS_MODE_ALWAYS
-	add_child(pause_layer)
+	add_child(pause_layer)	
 	pause_layer.add_child(pause_menu)
 	
 	hud_layer.layer = 20
@@ -44,7 +46,7 @@ func _ready() -> void:
 	add_child(hud_layer)
 	
 	hud_labels = [score_label, high_label, bpm_label]
-	hud_home = [Vector2(720, 312), Vector2(720, 276), Vector2(18, 76)]
+	hud_home = [Vector2(710, 312), Vector2(720, 276), Vector2(18, 76)]
 	hud_stack = [Vector2(550, 180), Vector2(525, 242), Vector2(550, 286)]
 	var sizes = [48, 32, 24]
 	for i in 3:
@@ -88,12 +90,17 @@ func _process(delta: float) -> void:
 			var note = lane[0]
 			if note < $Conductor.beat - 0.5:
 				lane.pop_front()
+				if health_enabled:
+					health = max(0.0, health - 5.0)
 			else:
 				break
 	for lane in 4:
 		while not longnotes[lane].is_empty() and longnotes[lane][0][0] + longnotes[lane][0][1] < $Conductor.beat - 1.0:
 			longnotes[lane].pop_front()
 	if not ended and _all_done():
+		ended = true
+		_end_game()
+	if health_enabled and health <= 0.0 and not ended:
 		ended = true
 		_end_game()
 		
@@ -167,6 +174,11 @@ func _draw() -> void:
 		for note in notes[i]:
 			var y = 620 + 100 * ($Conductor.beat - note)
 			draw_rect(Rect2(100 * i + 200, y - 5, 100, 10), Color.WHITE)
+	
+	if health_enabled:
+		var bar_pos = Vector2(score_label.position.x, score_label.position.y + 100)
+		draw_rect(Rect2(bar_pos, Vector2(200, 16)), Color(0.2, 0.2, 0.2, 1.0))
+		draw_rect(Rect2(bar_pos, Vector2(200 * health / 100.0, 16)), Color(0.9, 0.2, 0.2, 1.0))
 
 func _handle_lane_press(lane: int) -> void:
 	var lane_notes = notes[lane - 1]
@@ -177,6 +189,8 @@ func _handle_lane_press(lane: int) -> void:
 	var diff = abs($Conductor.beat - note)
 	if diff < .25:
 		score += 10
+		if health_enabled:
+			min(100.0, health + 2.00)
 		lane_notes.pop_front()
 	elif diff < .5:
 			score += 5

@@ -8,6 +8,7 @@ var inverted = false
 var final_score = 0
 var high_score = 0
 var volume = .5
+var health_enabled = false
 
 func _ready() -> void:
 	load_data()

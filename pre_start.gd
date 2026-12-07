@@ -31,3 +31,8 @@ func _on_random_bpm_pressed() -> void:
 
 func _on_menu_pressed() -> void:
 	get_tree().change_scene_to_file("res://Main menu.tscn")
+
+func _on_health_mode_pressed() -> void:
+	Globals.bpm = shown_value
+	Globals.health_enabled = true
+	get_tree().change_scene_to_file("res://main.tscn")
