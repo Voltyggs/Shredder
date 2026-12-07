@@ -1,6 +1,6 @@
 extends Control
 
-var shown_value = 0.0
+var shown_value = 120
 
 func _ready() -> void:
 	if not $HSlider.value_changed.is_connected(_on_h_slider_value_changed):

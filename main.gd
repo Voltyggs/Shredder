@@ -19,6 +19,7 @@ var score = 0
 var timer := 0.0
 var delta := 0.0
 var bpm_tween: Tween
+var ended := false
 
 func _process(delta: float) -> void:
 	if Globals.random_bpm == true:
@@ -26,7 +27,6 @@ func _process(delta: float) -> void:
 	if timer >= 0.5:
 		timer -= 0.5
 		set_bpm_gradual(biased_value())
-		print("current bpm: " + str(Globals.bpm))
 	queue_redraw()
 	for i in 4:
 		var lane = notes[i]
@@ -36,6 +36,12 @@ func _process(delta: float) -> void:
 				lane.pop_front()
 			else:
 				break
+	for lane in 4:
+		while not longnotes[lane].is_empty() and longnotes[lane][0][0] + longnotes[lane][0][1] < $Conductor.beat - 1.0:
+			longnotes[lane].pop_front()
+	if not ended and _all_done():
+		ended = true
+		_end_game()
 
 func biased_value() -> float: #biased random value
 	if randf() < 0.6:
@@ -47,6 +53,23 @@ func set_bpm_gradual(new_bpm: float) -> void:
 		bpm_tween.kill()
 	bpm_tween = create_tween()
 	bpm_tween.tween_property(Globals, "bpm", new_bpm, 0.5)
+
+func _all_done() -> bool:
+	for lane in notes:
+		if not lane.is_empty():
+			return false
+	for lane in longnotes:
+		if not lane.is_empty():
+			return false
+	return true
+
+func _end_game() -> void:
+	$Conductor.stop()
+	Globals.final_score = score
+	if score > Globals.high_score:
+		Globals.high_score = score
+	Globals.save_data()
+	get_tree().change_scene_to_file("res://end_screen.tscn")
 
 func _draw() -> void:
 	for i in 5:
@@ -80,8 +103,9 @@ func _draw() -> void:
 			draw_line(start, end, Color.WHITE, 5)
 
 	draw_string(ThemeDB.fallback_font, Vector2(720, 360), "Score : " + str(score), HORIZONTAL_ALIGNMENT_LEFT, -1, 48)
+	draw_string(ThemeDB.fallback_font, Vector2(720, 300), "High core : " + str(Globals.high_score), HORIZONTAL_ALIGNMENT_LEFT, -1, 24)
 	
-	draw_string(ThemeDB.fallback_font, Vector2(60, 100), "BPM : " + str(Globals.bpm), HORIZONTAL_ALIGNMENT_LEFT, -1, 24)
+	draw_string(ThemeDB.fallback_font, Vector2(30, 100), "BPM : " + str(Globals.bpm), HORIZONTAL_ALIGNMENT_LEFT, -1, 24)
 
 func _handle_lane_press(lane: int) -> void:
 	var lane_notes = notes[lane - 1]

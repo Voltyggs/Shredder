@@ -41,6 +41,7 @@ offset_bottom = -127.0
 grow_horizontal = 2
 grow_vertical = 2
 max_value = 300.0
+value = 120.0
 
 [node name="Button" type="Button" parent="." unique_id=660367902]
 layout_mode = 0
