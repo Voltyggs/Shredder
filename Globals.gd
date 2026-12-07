@@ -7,9 +7,14 @@ var random_bpm = false
 var inverted = false
 var final_score = 0
 var high_score = 0
+var volume = .5
 
 func _ready() -> void:
 	load_data()
+
+func _setvolume(value) -> void:
+	var bus_index := AudioServer.get_bus_index("Master")
+	AudioServer.set_bus_volume_db(bus_index, linear_to_db(value))
 
 func load_data() -> void:
 	var cfg = ConfigFile.new()

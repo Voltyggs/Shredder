@@ -5,3 +5,5 @@
 "exports/" 
 "exports/" 
 "*.exe" 
+exports/ 
+*.exe 
