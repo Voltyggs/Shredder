@@ -107,10 +107,20 @@ offset_right = 523.0
 offset_bottom = 452.0
 text = "health mode"
 
+[node name="songselect" type="ItemList" parent="." unique_id=1933613435]
+custom_minimum_size = Vector2(300, 200)
+layout_mode = 0
+offset_left = -207.0
+offset_top = 70.0
+offset_right = 93.0
+offset_bottom = 270.0
+auto_width = true
+auto_height = true
+
 [connection signal="value_changed" from="HSlider" to="." method="_on_h_slider_value_changed"]
 [connection signal="pressed" from="Button" to="." method="_on_button_pressed"]
 [connection signal="pressed" from="Invert" to="." method="_on_invert_pressed"]
-[connection signal="pressed" from="RandomBPM" to="." method="_on_invert_pressed"]
 [connection signal="pressed" from="RandomBPM" to="." method="_on_random_bpm_pressed"]
+[connection signal="pressed" from="RandomBPM" to="." method="_on_invert_pressed"]
 [connection signal="pressed" from="Menu" to="." method="_on_menu_pressed"]
 [connection signal="pressed" from="health_mode" to="." method="_on_health_mode_pressed"]

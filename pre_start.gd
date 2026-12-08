@@ -1,12 +1,23 @@
 extends Control
 
 var shown_value = 120
+var in_overlay := false
 
 func _ready() -> void:
 	if not $HSlider.value_changed.is_connected(_on_h_slider_value_changed):
 		$HSlider.value_changed.connect(_on_h_slider_value_changed)
 	shown_value = $HSlider.value
-	
+	for song in Globals.tracks:
+		$songselect.add_item(song["name"])
+	$songselect.select(Globals.track_index)
+	$songselect.ensure_current_is_visible()
+	$songselect.item_selected.connect(_on_song_selected)
+	if in_overlay:
+		$songselect.hide()
+
+func _on_song_selected(index : int) -> void:
+	Globals.track_index = index
+
 func _on_h_slider_value_changed(value: float) -> void:
 	shown_value = value
 	queue_redraw()
@@ -17,6 +28,8 @@ func _draw() -> void:
 
 func _on_button_pressed() -> void:
 	Globals.bpm = shown_value
+	Globals.random_bpm = false
+	Globals.health_enabled = false
 	get_tree().change_scene_to_file("res://main.tscn")
 
 

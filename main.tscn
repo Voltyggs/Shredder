@@ -9,5 +9,4 @@ script = ExtResource("1_h2yge")
 
 [node name="Conductor" type="AudioStreamPlayer" parent="." unique_id=266488392]
 stream = ExtResource("1_ig7tw")
-autoplay = true
 script = ExtResource("2_0xm2m")

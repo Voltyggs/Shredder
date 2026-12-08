@@ -1,19 +1,7 @@
 extends Node2D
 
-var notes = [
-	[2, 4, 6, 8, 14, 16, 18, 24, 26, 28, 32, 34, 36, 38, 40, 42, 44, 46, 48, 53, 54, 56, 58, 62, 68, 70, 72, 74, 76, 78, 80],
-	[3, 5, 7, 9, 13, 17, 19, 21, 25, 29, 31, 33, 35, 39, 41, 43, 45, 47, 49, 52, 54, 60, 61, 63, 65, 69, 71, 73, 77, 79],
-	[4, 6, 11, 12, 16, 22, 24, 28, 30.5, 36.5, 38, 42, 48, 50, 52, 55, 58, 60, 62, 68, 70, 72, 76, 78, 80],
-	[5, 7, 11, 15, 17, 21, 25, 27, 29.5, 31, 33, 37.5, 39, 41, 43, 49, 51, 53, 55, 63, 65, 67, 76, 78, 80]
-]
-
-var longnotes = [
-	[[10, 2], [20, 2], [50, 2], [64, 3]],
-	[[14, 1.5], [26, 2], [36, 1.5], [56, 2], [74, 1.5]],
-	[[8, 2], [18, 3], [32, 2], [44, 2], [64, 2]],
-	[[12, 2], [22, 2], [34, 2], [46, 2], [58, 2], [70, 4]]
-]
-	
+var notes = []
+var longnotes = []
 var holding_state = [false, false, false, false]
 var press_offset = [null, null, null, null]
 var lane_flash = [0.0,0.0,0.0,0.0]
@@ -36,6 +24,12 @@ var health := 100
 var health_enabled = Globals.health_enabled
 
 func _ready() -> void:
+	var song = Globals.tracks[Globals.track_index]
+	notes = song["notes"].duplicate(true)
+	longnotes = song["longnotes"].duplicate(true)
+	$Conductor.stream = load(song["stream"])
+	$Conductor.play()
+	
 	pause_layer.layer = 10
 	pause_layer.process_mode = Node.PROCESS_MODE_ALWAYS
 	add_child(pause_layer)	
