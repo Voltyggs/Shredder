@@ -9,8 +9,15 @@ var final_score = 0
 var high_score = 0
 var volume = .5
 var health_enabled = false
-
 var track_index = 0
+
+var hit_sound_paths = [
+	"res://shredder track e3.wav",
+	"res://shredder track e4.wav",
+	"res://shredder track e5.wav",
+	"res://shredder track e6.wav"
+	
+]
 
 var tracks = [
 	{

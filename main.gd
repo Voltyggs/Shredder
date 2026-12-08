@@ -9,7 +9,6 @@ var pause_menu = preload("res://pausemenu.tscn").instantiate()
 var pause_layer = CanvasLayer.new()
 var score = 0
 var timer := 0.0
-var delta := 0.0
 var bpm_tween: Tween
 var ended := false
 var hud_layer = CanvasLayer.new()
@@ -20,8 +19,11 @@ var hud_labels = []
 var hud_home = []
 var hud_stack = []
 var hud_tween: Tween
-var health := 100
+var health := 100.0
 var health_enabled = Globals.health_enabled
+var combo := 0
+var combo_label = Label.new()
+var hit_sounds = []
 
 func _ready() -> void:
 	var song = Globals.tracks[Globals.track_index]
@@ -39,11 +41,11 @@ func _ready() -> void:
 	hud_layer.process_mode = Node.PROCESS_MODE_ALWAYS
 	add_child(hud_layer)
 	
-	hud_labels = [score_label, high_label, bpm_label]
-	hud_home = [Vector2(710, 312), Vector2(720, 276), Vector2(18, 76)]
-	hud_stack = [Vector2(550, 180), Vector2(525, 242), Vector2(550, 286)]
-	var sizes = [48, 32, 24]
-	for i in 3:
+	hud_labels = [score_label, high_label, bpm_label, combo_label]
+	hud_home = [Vector2(710, 312), Vector2(720, 276), Vector2(18, 76), Vector2(710, 370)]
+	hud_stack = [Vector2(550, 180), Vector2(525, 242), Vector2(550, 286), Vector2(550, 326)]
+	var sizes = [48, 32, 24, 24]
+	for i in hud_labels.size():
 		var label = hud_labels[i]
 		label.position = hud_home[i]
 		label.custom_minimum_size = Vector2(180, 0)
@@ -54,18 +56,46 @@ func _ready() -> void:
 		
 	pause_menu.visibility_changed.connect(_on_pause_visibility_changed)
 	
+	for i in 4:
+		var player = AudioStreamPlayer.new()
+		player.stream = load(Globals.hit_sound_paths[i])
+		add_child(player)
+		hit_sounds.append(player)
+
 func toggle_hud(paused: bool) -> void:
 	if hud_tween:
 		hud_tween.kill()
 	hud_tween = hud_layer.create_tween()
 	hud_tween.set_parallel(true)
-	for i in 3:
+	for i in hud_labels.size():
 		var target = hud_stack[i] if paused else hud_home[i]
 		hud_tween.tween_property(hud_labels[i], "position", target, 0.3)
 	
 func _on_pause_visibility_changed() -> void:
 	toggle_hud(pause_menu.visible)
+
+func multiplier() -> int:
+	return min(1 + combo / 10, 4)
+
+func add_points(base: int) -> void:
+	score += base * multiplier()
+
+func show_judgement(lane_index : int, text : String, color : Color) -> void:
+	var popup = Label.new()
+	popup.text = text
+	popup.custom_minimum_size = Vector2(100, 0)
+	popup.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	popup.position = Vector2(100 * lane_index + 200, 580)
+	popup.modulate = color
+	popup.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hud_layer.add_child(popup)
 	
+	var tween = popup.create_tween()
+	tween.set_parallel(true)
+	tween.tween_property(popup, "position:y", 530.0, 0.4)
+	tween.tween_property(popup, "modulate:a", 0.0, 0.4)
+	tween.chain().tween_callback(popup.queue_free)
+
 func _process(delta: float) -> void:
 	if Globals.random_bpm == true:
 		timer += delta
@@ -78,12 +108,15 @@ func _process(delta: float) -> void:
 	bpm_label.text = "BPM: " + str(Globals.bpm)
 	high_label.text = "High score: " + str(Globals.high_score)
 	score_label.text = "Score: " + str(score)
+	combo_label.text = "Combo: " + str(combo) + " x" + str(multiplier())
 	for i in 4:
 		var lane = notes[i]
 		while not lane.is_empty():
 			var note = lane[0]
-			if note < $Conductor.beat - 0.5:
+			if note < $Conductor.beat - 1:
 				lane.pop_front()
+				combo = 0
+				show_judgement(i, "MISS", Color(1, 0.3, 0.3))
 				if health_enabled:
 					health = max(0.0, health - 5.0)
 			else:
@@ -91,6 +124,7 @@ func _process(delta: float) -> void:
 	for lane in 4:
 		while not longnotes[lane].is_empty() and longnotes[lane][0][0] + longnotes[lane][0][1] < $Conductor.beat - 1.0:
 			longnotes[lane].pop_front()
+			combo = 0
 	if not ended and _all_done():
 		ended = true
 		_end_game()
@@ -178,23 +212,34 @@ func _draw() -> void:
 		draw_rect(Rect2(bar_pos, Vector2(200 * health / 100.0, 16)), Color(0.9, 0.2, 0.2, 1.0))
 
 func _handle_lane_press(lane: int) -> void:
-	var lane_notes = notes[lane - 1]
-	lane_flash[lane-1] = .15
+	var idx = lane - 1
+	var lane_notes = notes[idx]
+	lane_flash[idx] = .15
+	hit_sounds[idx].play()
 	if lane_notes.is_empty():
+		show_judgement(idx, "MISS", Color(1, 0.3, 0.3))
 		return
 	var note = lane_notes[0]
 	var diff = abs($Conductor.beat - note)
 	if diff < .25:
-		score += 10
+		add_points(10)
+		combo += 1
 		if health_enabled:
-			min(100.0, health + 2.00)
+			health = min(100.0, health + 2.0)
 		lane_notes.pop_front()
+		show_judgement(idx, "PERFECT", Color(0.4, 1.0, 1.0))
 	elif diff < .5:
-			score += 5
-			lane_notes.pop_front()
-	elif diff < 1:
-		score += 1
+		add_points(5)
+		combo += 1
 		lane_notes.pop_front()
+		show_judgement(idx, "GOOD", Color(0.4, 1.0, 0.4))
+	elif diff < 1:
+		add_points(1)
+		combo = 0
+		lane_notes.pop_front()
+		show_judgement(idx, "MISS", Color(1, 0.3, 0.3))
+	else:
+		show_judgement(idx, "MISS", Color(1, 0.3, 0.3))
 	queue_redraw()
 	print(score)
 
@@ -221,6 +266,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 				var hold = longnotes[lane][0]
 				var end_offset = $Conductor.beat - (hold[0] + hold[1])
 				var penalty = max(0.0, -press_offset[lane]) + max(0.0, end_offset)
-				score += int(max(0.0, 50.0 - penalty * 25.0))
+				add_points(int(max(0.0, 50.0 - penalty * 25.0)))
+				combo += 1
 				longnotes[lane].pop_front()
 				press_offset[lane] = null

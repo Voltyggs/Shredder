@@ -48,4 +48,5 @@ func _on_menu_pressed() -> void:
 func _on_health_mode_pressed() -> void:
 	Globals.bpm = shown_value
 	Globals.health_enabled = true
+	Globals.random_bpm = false
 	get_tree().change_scene_to_file("res://main.tscn")
