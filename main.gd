@@ -134,6 +134,9 @@ func _all_done() -> bool:
 
 func _end_game() -> void:
 	$Conductor.stop()
+	Globals.health_enabled = false
+	Globals.inverted = false
+	Globals.bpm = 120
 	Globals.final_score = score
 	if score > Globals.high_score:
 		Globals.high_score = score
