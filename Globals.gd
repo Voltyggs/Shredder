@@ -10,6 +10,8 @@ var high_score = 0
 var volume = .5
 var health_enabled = false
 var track_index = 0
+var final_accuracy = 0.00
+var track_best = {}
 
 var hit_sound_paths = [
 	"res://shredder track e3.wav",
@@ -56,6 +58,9 @@ var tracks = [
 
 func _ready() -> void:
 	load_data()
+	
+func best_for(index: int) -> int:
+	return track_best.get(index, 0)
 
 func _setvolume(value) -> void:
 	var bus_index := AudioServer.get_bus_index("Master")
@@ -68,10 +73,14 @@ func load_data() -> void:
 	high_score = cfg.get_value("scores", "high", 0)
 	inverted = cfg.get_value("settings", "inverted", false)
 	random_bpm = cfg.get_value("settings", "random_bpm", false)
+	for i in tracks.size():
+		track_best[i] = cfg.get_value("best", str(i), 0)
 
 func save_data() -> void:
 	var cfg = ConfigFile.new()
 	cfg.set_value("scores", "high", high_score)
 	cfg.set_value("settings", "inverted", inverted)
 	cfg.set_value("settings", "random_bpm", random_bpm)
+	for i in track_best:
+		cfg.set_value("best", str(i), track_best[i])
 	cfg.save(save_path)

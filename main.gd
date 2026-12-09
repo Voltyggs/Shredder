@@ -26,6 +26,8 @@ var combo_label = Label.new()
 var hit_sounds = []
 var notes_hit := 0
 var screen_flash := 0.0
+var total_notes := 0
+var final_accuracy := 0.00
 
 func _ready() -> void:
 	var song = Globals.tracks[Globals.track_index]
@@ -63,6 +65,11 @@ func _ready() -> void:
 		player.stream = load(Globals.hit_sound_paths[i])
 		add_child(player)
 		hit_sounds.append(player)
+		
+	for lane in notes:
+		total_notes += lane.size()
+	for lane in longnotes:
+		total_notes += lane.size()
 
 func toggle_hud(paused: bool) -> void:
 	if hud_tween:
@@ -178,8 +185,11 @@ func _end_game() -> void:
 	Globals.inverted = false
 	Globals.bpm = 120
 	Globals.final_score = score
+	Globals.final_accuracy = 0.0 if total_notes == 0 else float(notes_hit) / total_notes * 100.0
 	if score > Globals.high_score:
 		Globals.high_score = score
+	if score > Globals.best_for(Globals.track_index):
+		Globals.track_best[Globals.track_index] = score
 	Globals.save_data()
 	get_tree().change_scene_to_file("res://end_screen.tscn")
 
@@ -239,6 +249,7 @@ func _handle_lane_press(lane: int) -> void:
 	if diff < .25:
 		add_points(10)
 		combo += 1
+		notes_hit += 1
 		if health_enabled:
 			health = min(100.0, health + 2.0)
 		lane_notes.pop_front()
@@ -246,6 +257,7 @@ func _handle_lane_press(lane: int) -> void:
 	elif diff < .5:
 		add_points(5)
 		combo += 1
+		notes_hit += 1
 		lane_notes.pop_front()
 		show_judgement(idx, "GOOD", Color(0.4, 1.0, 0.4))
 	elif diff < 1:
