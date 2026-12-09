@@ -164,7 +164,7 @@ func biased_value() -> float:
 		return round(clamp(randfn(150.0, 40.0), -10.0, 100.0))
 	return round(randf_range(-20.0, -1.0))
 	
-func set_bpm_gradual(new_bpm: float) -> void:
+func set_bpm_gradual(new_bpm: float) -> void: 
 	if bpm_tween:
 		bpm_tween.kill()
 	bpm_tween = create_tween()
