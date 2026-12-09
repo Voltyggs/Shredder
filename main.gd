@@ -25,6 +25,7 @@ var combo := 0
 var combo_label = Label.new()
 var hit_sounds = []
 var notes_hit := 0
+var screen_flash := 0.0
 
 func _ready() -> void:
 	var song = Globals.tracks[Globals.track_index]
@@ -43,13 +44,13 @@ func _ready() -> void:
 	add_child(hud_layer)
 	
 	hud_labels = [score_label, high_label, bpm_label, combo_label]
-	hud_home = [Vector2(710, 312), Vector2(720, 276), Vector2(18, 76), Vector2(710, 370)]
-	hud_stack = [Vector2(550, 180), Vector2(525, 242), Vector2(550, 286), Vector2(550, 326)]
+	hud_home = [Vector2(620, 312), Vector2(648, 276), Vector2(-72, 76), Vector2(620, 370)]
+	hud_stack = [Vector2(460, 180), Vector2(453, 242), Vector2(460, 286), Vector2(1280, 370)]
 	var sizes = [48, 32, 24, 24]
 	for i in hud_labels.size():
 		var label = hud_labels[i]
 		label.position = hud_home[i]
-		label.custom_minimum_size = Vector2(180, 0)
+		label.custom_minimum_size = Vector2(360, 0)
 		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		label.add_theme_font_size_override("font_size", sizes[i])
 		label.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -97,6 +98,10 @@ func show_judgement(lane_index : int, text : String, color : Color) -> void:
 	tween.tween_property(popup, "modulate:a", 0.0, 0.4)
 	tween.chain().tween_callback(popup.queue_free)
 
+func flash_screen() -> void:
+	if screen_flash <= 0.0:
+		screen_flash = 0.4
+
 func _process(delta: float) -> void:
 	if Globals.random_bpm == true:
 		timer += delta
@@ -110,6 +115,7 @@ func _process(delta: float) -> void:
 	high_label.text = "High score: " + str(Globals.high_score)
 	score_label.text = "Score: " + str(score)
 	combo_label.text = "Combo: " + str(combo) + " x" + str(multiplier())
+	screen_flash = max(0.0, screen_flash - delta * 2.5)
 	for i in 4:
 		var lane = notes[i]
 		while not lane.is_empty():
@@ -117,6 +123,7 @@ func _process(delta: float) -> void:
 			if note < $Conductor.beat - 1:
 				lane.pop_front()
 				combo = 0
+				flash_screen()
 				show_judgement(i, "MISS", Color(1, 0.3, 0.3))
 				if health_enabled:
 					health = max(0.0, health - 5.0)
@@ -128,6 +135,7 @@ func _process(delta: float) -> void:
 				show_judgement(lane, "MISS", Color(1, 0.3, 0.3))
 			longnotes[lane].pop_front()
 			combo = 0
+			screen_flash = max(0.0, screen_flash - delta * 2.5)
 			press_offset[lane] = null
 	if not ended and _all_done():
 		ended = true
@@ -214,6 +222,9 @@ func _draw() -> void:
 		var bar_pos = Vector2(score_label.position.x, score_label.position.y + 100)
 		draw_rect(Rect2(bar_pos, Vector2(200, 16)), Color(0.2, 0.2, 0.2, 1.0))
 		draw_rect(Rect2(bar_pos, Vector2(200 * health / 100.0, 16)), Color(0.9, 0.2, 0.2, 1.0))
+	
+	if screen_flash > 0.0:
+		draw_rect(Rect2(0, 0, 1280, 720), Color(1, 0, 0, min(screen_flash * 2.5, .3)))
 
 func _handle_lane_press(lane: int) -> void:
 	var idx = lane - 1
@@ -242,8 +253,10 @@ func _handle_lane_press(lane: int) -> void:
 		combo = 0
 		lane_notes.pop_front()
 		show_judgement(idx, "MISS", Color(1, 0.3, 0.3))
+		flash_screen()
 	else:
 		show_judgement(idx, "MISS", Color(1, 0.3, 0.3))
+		flash_screen()
 	queue_redraw()
 	print(score)
 
