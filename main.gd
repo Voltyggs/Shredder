@@ -24,6 +24,7 @@ var health_enabled = Globals.health_enabled
 var combo := 0
 var combo_label = Label.new()
 var hit_sounds = []
+var notes_hit := 0
 
 func _ready() -> void:
 	var song = Globals.tracks[Globals.track_index]
@@ -123,8 +124,11 @@ func _process(delta: float) -> void:
 				break
 	for lane in 4:
 		while not longnotes[lane].is_empty() and longnotes[lane][0][0] + longnotes[lane][0][1] < $Conductor.beat - 1.0:
+			if press_offset[lane] == null:
+				show_judgement(lane, "MISS", Color(1, 0.3, 0.3))
 			longnotes[lane].pop_front()
 			combo = 0
+			press_offset[lane] = null
 	if not ended and _all_done():
 		ended = true
 		_end_game()
@@ -244,29 +248,39 @@ func _handle_lane_press(lane: int) -> void:
 	print(score)
 
 func _unhandled_key_input(event: InputEvent) -> void:
-	if event.is_action_pressed("1"):
-		_handle_lane_press(1)
-	if event.is_action_pressed("2"):
-		_handle_lane_press(2)
-	if event.is_action_pressed("3"):
-		_handle_lane_press(3)
-	if event.is_action_pressed("4"):
-		_handle_lane_press(4)
 	for lane in 4:
-		if event.is_action_pressed(str(lane + 1)):
+		var key = str(lane + 1)
+		if event.is_action_pressed(key):
 			holding_state[lane] = true
-		if event.is_action_released(str(lane + 1)):
+			if press_offset[lane] == null and _is_hold_press(lane):
+				press_offset[lane] = $Conductor.beat - longnotes[lane][0][0]
+				lane_flash[lane] = .15
+				hit_sounds[lane].play()
+				show_judgement(lane, "HOLD", Color(0.4, 1.0, 0.8))
+			elif press_offset[lane] == null:
+				_handle_lane_press(lane +1)
+		if event.is_action_released(key):
 			holding_state[lane] = false
-	for lane in 4:
-			if event.is_action_pressed(str(lane + 1)) and not longnotes[lane].is_empty():
-				var offset = $Conductor.beat - longnotes[lane][0][0]
-				if abs(offset) < 1.0:
-					press_offset[lane] = offset
-			if event.is_action_released(str(lane + 1)) and press_offset[lane] != null:
+			if press_offset[lane] != null and not longnotes[lane].is_empty():
 				var hold = longnotes[lane][0]
 				var end_offset = $Conductor.beat - (hold[0] + hold[1])
-				var penalty = max(0.0, -press_offset[lane]) + max(0.0, end_offset)
-				add_points(int(max(0.0, 50.0 - penalty * 25.0)))
+				var penalty = max(0.0, -press_offset[lane] + max(0.0, end_offset))
+				var earned = int(max(0.0, 50 - penalty *25))
+				add_points(earned)
+				var label = "PERFECT" if earned >= 45 else ("GOOD" if earned >= 25 else "MISS")
+				show_judgement(lane, label, Color(0.4, 1.0, 1.0) if earned >= 45 else Color(0.4, 1.0, 0.4) if earned >= 25 else Color(1, 0.3, 0.3))
 				combo += 1
+				notes_hit += 1
 				longnotes[lane].pop_front()
 				press_offset[lane] = null
+
+func _is_hold_press(lane: int) -> bool:
+	if longnotes[lane].is_empty():
+		return false
+	var hold_diff = abs($Conductor.beat - longnotes[lane][0][0])
+	if hold_diff >= 1.0:
+		return false
+	if notes[lane].is_empty():
+		return true
+	var tap_diff = abs($Conductor.beat - notes[lane][0])
+	return hold_diff < tap_diff
