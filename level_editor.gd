@@ -13,6 +13,8 @@ func _ready() -> void:
 	$BackButton.pressed.connect(_on_back_pressed)
 	$ImportAudioButton.pressed.connect(_on_import_audio_pressed)
 	$AudioDialog.file_selected.connect(_on_audio_file_selected)
+	$PlayButton.pressed.connect(_on_play_pressed)
+	$StopButton.pressed.connect(_on_stop_pressed)
 
 func _on_save_pressed() -> void:
 	track["name"] = $NameEdit.text
@@ -29,3 +31,14 @@ func _on_audio_file_selected(path: String) -> void:
 	var ok := customtracks.import_audio_file(track, path)
 	if ok:
 		customtracks.save_track(track)
+
+func _on_play_pressed() -> void:
+	if str(track.get("stream", "")) == "":
+		return
+	$Preview.stream = customtracks.load_audio_stream(track["stream"])
+	if $Preview.stream == null:
+		return
+	$Preview.play()
+	
+func _on_stop_pressed() -> void:
+	$Preview.stop()

@@ -104,6 +104,26 @@ theme_override_font_sizes/font_size = 37
 theme_override_styles/normal = SubResource("StyleBoxFlat_n54nh")
 text = "Import audio"
 
+[node name="PlayButton" type="Button" parent="." unique_id=276144921]
+layout_mode = 0
+offset_left = 16.0
+offset_top = 510.0
+offset_right = 406.0
+offset_bottom = 571.0
+theme_override_font_sizes/font_size = 37
+theme_override_styles/normal = SubResource("StyleBoxFlat_n54nh")
+text = "Start audio preview"
+
+[node name="StopButton" type="Button" parent="." unique_id=1486999411]
+layout_mode = 0
+offset_left = 16.0
+offset_top = 576.0
+offset_right = 406.0
+offset_bottom = 637.0
+theme_override_font_sizes/font_size = 37
+theme_override_styles/normal = SubResource("StyleBoxFlat_n54nh")
+text = "Stop audio preview"
+
 [node name="BackButton" type="Button" parent="." unique_id=1116200455]
 layout_mode = 0
 offset_left = 892.0
@@ -120,3 +140,6 @@ title = "Open a File"
 file_mode = 0
 access = 2
 filters = PackedStringArray("*.wav", "*.ogg", "*.mp3")
+
+[node name="Preview" type="AudioStreamPlayer2D" parent="." unique_id=1112263597]
+position = Vector2(16, 510)
