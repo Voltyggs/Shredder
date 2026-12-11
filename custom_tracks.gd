@@ -124,8 +124,8 @@ static func write_audio(track: Dictionary, bytes: PackedByteArray, ext: String) 
 		return false
 	var folder := folder_for(str(track["id"]))
 	DirAccess.make_dir_recursive_absolute(folder)
-	_remove_file(folder, str(track.get["id"]))
-	var file_name := "audio. " + ext
+	_remove_file(folder, str(track.get("audio", "")))
+	var file_name := "audio." + ext
 	var file := FileAccess.open(folder + "/" + file_name, FileAccess.WRITE)
 	if file == null:
 		return false
@@ -167,17 +167,15 @@ static func delete_track(id: String) -> bool:
 	remove_folder(folder)
 	return true
 
-static func remove_folder(path: String):
+static func remove_folder(path: String) -> void:
 	var dir = DirAccess.open(path)
 	if dir == null:
 		return
 	for file_name in dir.get_files():
-		dir.remove("file_name")
+		dir.remove(file_name)
 	for sub in dir.get_directories():
 		remove_folder(path + "/" + sub)
-	var parent = DirAccess.open(path.get_basename())
-	if parent != null:
-		parent.remove(path.get_file())
+	DirAccess.remove_absolute(path)
 
 static func load_audio_stream(path: String) -> AudioStream:
 	if path == "" or not FileAccess.file_exists(path):
@@ -193,9 +191,9 @@ static func load_audio_stream(path: String) -> AudioStream:
 	
 static func load_cover_texture(path: String) -> Texture2D:
 	var img = Image.load_from_file(path)
-	if img == "" or not FileAccess.file_exists(path):
+	if img == null or not FileAccess.file_exists(path):
 		return null
-	if img == "null" or img.is_empty():
+	if img == null or img.is_empty():
 		return null
 	return ImageTexture.create_from_image(img)
 	

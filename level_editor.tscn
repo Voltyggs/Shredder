@@ -1,3 +1,122 @@
 [gd_scene format=3 uid="uid://68nfmf4yfqgx"]
 
-[node name="LevelEditor" type="Node2D" unique_id=664731534]
+[ext_resource type="Script" uid="uid://sd1ir23tt6km" path="res://level_editor.gd" id="1_qnyfc"]
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_6wwdk"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_cjwyt"]
+bg_color = Color(0.6, 1, 0.6, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_6wwdk"]
+bg_color = Color(1, 1, 1, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+expand_margin_left = 5.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_n54nh"]
+bg_color = Color(0, 0, 0, 0.7254902)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[node name="LevelEditor" type="Control" unique_id=82130840]
+layout_mode = 3
+anchors_preset = 0
+script = ExtResource("1_qnyfc")
+
+[node name="Name label" type="Label" parent="." unique_id=920300372]
+layout_mode = 0
+offset_left = 20.0
+offset_top = 54.0
+offset_right = 322.0
+offset_bottom = 134.0
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_font_sizes/font_size = 51
+theme_override_styles/normal = SubResource("StyleBoxTexture_6wwdk")
+text = "Track name:"
+
+[node name="AUthorLabel" type="Label" parent="." unique_id=809436096]
+layout_mode = 0
+offset_left = 20.0
+offset_top = 220.0
+offset_right = 322.0
+offset_bottom = 300.0
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_font_sizes/font_size = 51
+theme_override_styles/normal = SubResource("StyleBoxTexture_6wwdk")
+text = "Author name:"
+
+[node name="Panel" type="Panel" parent="." unique_id=1907657222]
+z_index = -3
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -26.0
+offset_top = -32.0
+offset_right = 1304.0
+offset_bottom = 729.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_cjwyt")
+
+[node name="NameEdit" type="LineEdit" parent="." unique_id=1203849933]
+layout_mode = 0
+offset_left = 21.0
+offset_top = 137.0
+offset_right = 484.0
+offset_bottom = 193.0
+theme_override_colors/font_color = Color(0.43133962, 0.4313406, 0.43133983, 1)
+theme_override_styles/normal = SubResource("StyleBoxFlat_6wwdk")
+text = "New track"
+
+[node name="AuthorEdit" type="LineEdit" parent="." unique_id=2043004515]
+layout_mode = 0
+offset_left = 21.0
+offset_top = 301.0
+offset_right = 484.0
+offset_bottom = 357.0
+theme_override_colors/font_color = Color(0.4045106, 0.40451145, 0.40451077, 1)
+theme_override_styles/normal = SubResource("StyleBoxFlat_6wwdk")
+text = "Simon woof woof barker AKA petric jen 🥁🔥 ayonah sus"
+
+[node name="SaveButton" type="Button" parent="." unique_id=385458435]
+layout_mode = 0
+offset_left = 16.0
+offset_top = 373.0
+offset_right = 297.0
+offset_bottom = 428.0
+theme_override_font_sizes/font_size = 44
+theme_override_styles/normal = SubResource("StyleBoxFlat_n54nh")
+text = "Save"
+
+[node name="ImportAudioButton" type="Button" parent="." unique_id=265682413]
+layout_mode = 0
+offset_left = 16.0
+offset_top = 442.0
+offset_right = 297.0
+offset_bottom = 503.0
+theme_override_font_sizes/font_size = 37
+theme_override_styles/normal = SubResource("StyleBoxFlat_n54nh")
+text = "Import audio"
+
+[node name="BackButton" type="Button" parent="." unique_id=1116200455]
+layout_mode = 0
+offset_left = 892.0
+offset_top = 609.0
+offset_right = 1262.0
+offset_bottom = 704.0
+theme_override_font_sizes/font_size = 64
+theme_override_styles/normal = SubResource("StyleBoxFlat_n54nh")
+text = "Back"
+
+[node name="AudioDialog" type="FileDialog" parent="." unique_id=2076670434]
+oversampling_override = 1.0
+title = "Open a File"
+file_mode = 0
+access = 2
+filters = PackedStringArray("*.wav", "*.ogg", "*.mp3")
