@@ -10,6 +10,8 @@ func _ready() -> void:
 	shown_value = $HSlider.value
 	for song in Globals.tracks:
 		$songselect.add_item(song["name"])
+	for c in customtracks.load_all():
+		$songselect.add_item(str(c["name"]) + "   (custom)")
 	$songselect.select(Globals.track_index)
 	$songselect.ensure_current_is_visible()
 	$songselect.item_selected.connect(_on_song_selected)
@@ -23,7 +25,7 @@ func play_preview(index: int) -> void:
 	var my_id = preview_id
 	var player = $preview
 	player.stop()
-	player.stream = load(Globals.tracks[index]["stream"])
+	player.stream = load_stream_for(index)
 	player.play(0.0)
 	await get_tree().create_timer(10.0).timeout
 	if is_instance_valid(player) and my_id == preview_id:
@@ -64,3 +66,10 @@ func _on_health_mode_pressed() -> void:
 	Globals.health_enabled = true
 	Globals.random_bpm = false
 	get_tree().change_scene_to_file("res://main.tscn")
+
+func load_stream_for(index: int) -> AudioStream:
+	if index < Globals.tracks.size():
+		return load(Globals.tracks[index]["stream"])
+	var customs = customtracks.load_all()
+	var custom_index = index - Globals.tracks.size()
+	return customtracks.load_audio_stream(customs[custom_index]["stream"])

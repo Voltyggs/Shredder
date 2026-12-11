@@ -12,6 +12,8 @@ var health_enabled = false
 var track_index = 0
 var final_accuracy = 0.00
 var track_best = {}
+var editing_track_id: String = ""
+
 
 var hit_sound_paths = [
 	"res://shredder track e3.wav",
@@ -72,11 +74,11 @@ var tracks = [
 	}
 ]
 
-func _ready() -> void:
-	load_data()
-	
 func best_for(index: int) -> int:
 	return track_best.get(index, 0)
+
+func _ready() -> void:
+	load_data()
 
 func _setvolume(value) -> void:
 	var bus_index := AudioServer.get_bus_index("Master")
