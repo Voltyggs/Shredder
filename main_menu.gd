@@ -5,7 +5,7 @@ func _ready() -> void:
 	pass
 func _on_start_pressed() -> void:
 	print("pressed start")
-	get_tree().change_scene_to_file("res://Pre start.tscn")
+	get_tree().change_scene_to_file("res://track_browser.tscn")
 	
 func _on_options_pressed() -> void:
 	print("pressed options")

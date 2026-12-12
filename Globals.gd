@@ -13,7 +13,8 @@ var track_index = 0
 var final_accuracy = 0.00
 var track_best = {}
 var editing_track_id: String = ""
-
+var selected_track: Dictionary = {}
+var selected_index := -1
 
 var hit_sound_paths = [
 	"res://shredder track e3.wav",
@@ -102,3 +103,7 @@ func save_data() -> void:
 	for i in track_best:
 		cfg.set_value("best", str(i), track_best[i])
 	cfg.save(save_path)
+func streams_for(path: String) -> AudioStream:
+	if path.begins_with("res://"):
+		return load(path)
+	return customtracks.load_audio_stream(path)

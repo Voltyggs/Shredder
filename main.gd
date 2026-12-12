@@ -30,10 +30,10 @@ var total_notes := 0
 var final_accuracy := 0.00
 
 func _ready() -> void:
-	var song = Globals.tracks[Globals.track_index]
+	var song = Globals.selected_track
 	notes = song["notes"].duplicate(true)
 	longnotes = song["longnotes"].duplicate(true)
-	$Conductor.stream = load(song["stream"])
+	$Conductor.stream = Globals.streams_for(song["stream"])
 	$Conductor.play()
 	
 	pause_layer.layer = 10
@@ -186,10 +186,9 @@ func _end_game() -> void:
 	Globals.bpm = 120
 	Globals.final_score = score
 	Globals.final_accuracy = 0.0 if total_notes == 0 else float(notes_hit) / total_notes * 100.0
-	if score > Globals.high_score:
-		Globals.high_score = score
-	if score > Globals.best_for(Globals.track_index):
-		Globals.track_best[Globals.track_index] = score
+	if Globals.selected_index >= 0:
+		if score > Globals.best_for(Globals.selected_index):
+			Globals.track_best[Globals.selected_index] = score
 	Globals.save_data()
 	get_tree().change_scene_to_file("res://end_screen.tscn")
 

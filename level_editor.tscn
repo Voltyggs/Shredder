@@ -72,7 +72,7 @@ offset_right = 484.0
 offset_bottom = 193.0
 theme_override_colors/font_color = Color(0.43133962, 0.4313406, 0.43133983, 1)
 theme_override_styles/normal = SubResource("StyleBoxFlat_6wwdk")
-text = "New track"
+placeholder_text = "New track"
 
 [node name="AuthorEdit" type="LineEdit" parent="." unique_id=2043004515]
 layout_mode = 0
@@ -82,7 +82,7 @@ offset_right = 484.0
 offset_bottom = 357.0
 theme_override_colors/font_color = Color(0.4045106, 0.40451145, 0.40451077, 1)
 theme_override_styles/normal = SubResource("StyleBoxFlat_6wwdk")
-text = "Simon woof woof barker AKA petric jen 🥁🔥 ayonah sus"
+placeholder_text = "Simon woof woof barker AKA petric jen 🥁🔥 ayonah sus"
 
 [node name="SaveButton" type="Button" parent="." unique_id=385458435]
 layout_mode = 0

@@ -7,6 +7,8 @@ func _ready() -> void:
 	$EditButton.pressed.connect(_on_edit_pressed)
 	$DeleteButton.pressed.connect(_on_delete_pressed)
 	$BackButton.pressed.connect(_on_back_pressed)
+	$PlayButton.pressed.connect(_on_play_pressed)
+	
 	_refresh_list()
 
 func _refresh_list() -> void:
@@ -77,3 +79,18 @@ func _on_delete_pressed() -> void:
 
 func _on_back_pressed() -> void:
 	get_tree().change_scene_to_file("res://Main menu.tscn")
+
+func _on_play_pressed() -> void:
+	var selected = $TrackList.get_selected_items()
+	if selected.is_empty():
+		return
+	var entry = combined_tracks[selected[0]]
+	if entry["source"] == "builtin":
+		Globals.selected_index = entry["index"]
+		Globals.selected_track  = entry["data"]
+	else:
+		Globals.selected_index = -1
+		Globals.selected_track = customtracks.load_track(entry["data"]["id"])
+	if str(Globals.selected_track.get("stream", "")) == "":
+		return
+	get_tree().change_scene_to_file("res://Pre start.tscn")
