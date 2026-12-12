@@ -142,7 +142,7 @@ static func write_cover(track: Dictionary, bytes: PackedByteArray, ext: String) 
 	var folder := folder_for(str(track["id"]))
 	DirAccess.make_dir_recursive_absolute(folder)
 	_remove_file(folder, str(track.get("cover", "")))
-	var file_name = "cover" + ext
+	var file_name = "cover." + ext
 	var file := FileAccess.open(folder + "/" + file_name, FileAccess.WRITE)
 	if file == null:
 		return false
