@@ -15,6 +15,7 @@ var track_best = {}
 var editing_track_id: String = ""
 var selected_track: Dictionary = {}
 var selected_index := -1
+var background_index := 0
 
 var hit_sound_paths = [
 	"res://shredder track e3.wav",
@@ -94,6 +95,7 @@ func load_data() -> void:
 	random_bpm = cfg.get_value("settings", "random_bpm", false)
 	for i in tracks.size():
 		track_best[i] = cfg.get_value("best", str(i), 0)
+	background_index = clampi(cfg.get_value("settings", "background", 0), 0, backgrounds.count() - 1)
 
 func save_data() -> void:
 	var cfg = ConfigFile.new()
@@ -102,7 +104,10 @@ func save_data() -> void:
 	cfg.set_value("settings", "random_bpm", random_bpm)
 	for i in track_best:
 		cfg.set_value("best", str(i), track_best[i])
+	cfg.set_value("settings", "background", background_index)
 	cfg.save(save_path)
+	
+	
 func streams_for(path: String) -> AudioStream:
 	if path.begins_with("res://"):
 		return load(path)
