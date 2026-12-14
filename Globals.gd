@@ -76,6 +76,11 @@ var tracks = [
 	}
 ]
 
+func stream_for(path: String) -> AudioStream:
+	if path.begins_with("res://"):
+		return load(path)
+	return customtracks.load_audio_stream(path)
+
 func best_for(index: int) -> int:
 	return track_best.get(index, 0)
 
