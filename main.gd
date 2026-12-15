@@ -33,8 +33,15 @@ func _ready() -> void:
 	var song = Globals.selected_track
 	notes = song["notes"].duplicate(true)
 	longnotes = song["longnotes"].duplicate(true)
-	$Conductor.stream = Globals.streams_for(song["stream"])
-	$Conductor.play()
+	if Globals.mirror_lanes:
+		notes.reverse()
+		longnotes.reverse()
+	if Globals.practice_enabled:
+		_apply_practice_range()
+	$Conductor.stream = Globals.stream_for(song["stream"])
+	$Conductor.pitch_scale = Globals.speed
+	var bpm_abs = maxf(absf(Globals.bpm), 1.0)
+	$Conductor.begin(_practice_start_seconds(), 3.0 * 60.0 / bpm_abs)
 	
 	pause_layer.layer = 10
 	pause_layer.process_mode = Node.PROCESS_MODE_ALWAYS
@@ -71,6 +78,20 @@ func _ready() -> void:
 	for lane in longnotes:
 		total_notes += lane.size()
 
+func _apply_practice_range() -> void:
+	var start_beat : float = Globals.practice_start
+	var end_beat : float = Globals.practice_end
+	for i in 4:
+		notes[i] = notes[i].filter(func(b): return b >= start_beat and b <= end_beat)
+		longnotes[i] = longnotes[i].filter(func(h): return h[0] >= start_beat and h[0] <= end_beat)
+		
+func _practice_start_seconds() -> float:
+	if not Globals.practice_enabled:
+		return 0.0
+	var bpm_abs := maxf(absf(Globals.bpm), 1.0)
+	var seconds := Globals.practice_start * 60.0 / bpm_abs - Globals.lead_in_ms / 1000.0
+	return maxf(0.0, seconds)
+		
 func toggle_hud(paused: bool) -> void:
 	if hud_tween:
 		hud_tween.kill()
@@ -145,6 +166,9 @@ func _process(delta: float) -> void:
 			screen_flash = max(0.0, screen_flash - delta * 2.5)
 			press_offset[lane] = null
 	if not ended and _all_done():
+		ended = true
+		_end_game()
+	if Globals.practice_enabled and not ended and $Conductor.beat >= Globals.practice_end:
 		ended = true
 		_end_game()
 	if health_enabled and health <= 0.0 and not ended:

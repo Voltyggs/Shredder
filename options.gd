@@ -36,7 +36,7 @@ func _build_panel() -> void:
 	volume_slider = HSlider.new()
 	volume_slider.min_value = 0.0
 	volume_slider.max_value = 1.0
-	volume_slider.step = 0.05
+	volume_slider.step = 0.01
 	volume_slider.value = Globals.volume
 	volume_slider.custom_minimum_size = Vector2(content_width, 24)
 	volume_slider.value_changed.connect(_on_volume_changed)
@@ -108,7 +108,7 @@ func _draw() -> void:
 func _on_volume_changed(value: float) -> void:
 	Globals.volume = value
 	Globals._setvolume(value)
-	volume_label.text = "Volume: %.2f" % value
+	volume_label.text = "Volume: %d%%" % round(value * 100)
 
 func _on_background_selected(index: int) -> void:
 	Globals.background_index = index

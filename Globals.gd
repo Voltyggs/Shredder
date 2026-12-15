@@ -16,6 +16,12 @@ var editing_track_id: String = ""
 var selected_track: Dictionary = {}
 var selected_index := -1
 var background_index := 0
+var mirror_lanes := false
+var speed := 1.0
+var lead_in_ms := 0.0
+var practice_enabled = false
+var practice_start := 0.0
+var practice_end := 0.0
 
 var hit_sound_paths = [
 	"res://shredder track e3.wav",
