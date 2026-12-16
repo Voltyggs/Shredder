@@ -249,7 +249,6 @@ func _note_count()  -> int:
 	for lane in Globals.selected_track.get("longnotes", []):
 		total += lane.size()
 	return total
-
 func _last_beat() -> float:
 	var last := 0.0
 	for lane in Globals.selected_track.get("notes", []):
@@ -259,7 +258,7 @@ func _last_beat() -> float:
 		for hold in lane:
 			last = maxf(last, float(hold[0]) + float(hold[1]))
 	return last
-
+	
 func _cover_texture() -> Texture2D:
 	var path := str(Globals.selected_track.get("cover_path", ""))
 	if path == "":

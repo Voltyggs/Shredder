@@ -28,6 +28,14 @@ var notes_hit := 0
 var screen_flash := 0.0
 var total_notes := 0
 var final_accuracy := 0.00
+var countdown_layer := CanvasLayer.new()
+var countdown_label := Label.new()
+var countdown_beat_seconds := 0.5
+var countdown_value := -1
+var countdown_done := false
+var count_tween := Tween.new()
+var countdown_dim := ColorRect.new()
+var dim_layer := CanvasLayer.new()
 
 func _ready() -> void:
 	var song = Globals.selected_track
@@ -40,8 +48,9 @@ func _ready() -> void:
 		_apply_practice_range()
 	$Conductor.stream = Globals.stream_for(song["stream"])
 	$Conductor.pitch_scale = Globals.speed
-	var bpm_abs = maxf(absf(Globals.bpm), 1.0)
-	$Conductor.begin(_practice_start_seconds(), 3.0 * 60.0 / bpm_abs)
+	countdown_beat_seconds = 60.0 / maxf(absf(Globals.bpm), 1.0)
+	_setup_countdown()
+	$Conductor.begin(_practice_start_seconds(), 3.0 * countdown_beat_seconds)
 	
 	pause_layer.layer = 10
 	pause_layer.process_mode = Node.PROCESS_MODE_ALWAYS
@@ -78,6 +87,79 @@ func _ready() -> void:
 	for lane in longnotes:
 		total_notes += lane.size()
 
+func _setup_countdown() -> void:
+	countdown_layer.layer = 30
+	countdown_layer.process_mode = Node.PROCESS_MODE_ALWAYS
+	add_child(countdown_layer)
+	
+	countdown_label.size = Vector2(1280, 320)
+	countdown_label.position = Vector2(0, 200)
+	countdown_label.pivot_offset = Vector2(640, 140)
+	countdown_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	countdown_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	countdown_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	countdown_label.add_theme_font_size_override("font_size", 220)
+	countdown_label.add_theme_color_override("font_outline_color", Color.BLACK)
+	countdown_label.add_theme_constant_override("outline_size", 14)
+	countdown_label.visible = false
+	countdown_layer.add_child(countdown_label)
+	
+	dim_layer.layer = 25
+	dim_layer.process_mode = Node.PROCESS_MODE_ALWAYS
+	add_child(dim_layer)
+	countdown_dim.color = Color(0, 0, 0, 0.55)
+	countdown_dim.set_anchors_preset(Control.PRESET_FULL_RECT)
+	countdown_dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	countdown_dim.modulate.a = 0.0
+	dim_layer.add_child(countdown_dim)
+	
+func _update_countdown() -> void:
+	if countdown_done:
+		return
+	if $Conductor.running:
+		countdown_done = true
+		_show_popup("GO", Color(0.4, 1.0, 0.6), 0.4)
+		_fade_dim(0.0, 0.4)
+		return
+	var value := int(ceil($Conductor.pending / countdown_beat_seconds))
+	if value > 0 and value != countdown_value:
+		countdown_value = value
+		_show_popup(str(value), Color.WHITE, 0.0)
+		if countdown_dim.modulate.a < 0.5:
+			_fade_dim(1.0, 0.3)
+		
+func _countdown_away() -> void:
+	if not countdown_label.visible:
+		return
+	if count_tween:
+		count_tween.kill()
+	var away := countdown_label.create_tween()
+	away.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+	away.tween_property(countdown_label, "scale", Vector2(0.5, 0.5), 0.5).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)
+	away.parallel().tween_property(countdown_label, "modulate:a", 0.0, 0.25)
+	away.tween_callback(countdown_label.hide)
+	
+func _fade_dim(target_alpha: float, seconds: float) -> void:
+	var dim_tween := create_tween()
+	dim_tween.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+	dim_tween.tween_property(countdown_dim, "modulate:a", target_alpha, seconds)
+	
+func _show_popup(text: String, color: Color, hold_seconds: float) -> void:
+	if count_tween:
+		count_tween.kill()
+	countdown_label.text = text
+	countdown_label.visible = true
+	countdown_label.modulate = Color(color.r, color.g, 0.0)
+	countdown_label.scale = Vector2(2.2, 2.2)
+	count_tween = create_tween()
+	count_tween.set_parallel(true)
+	count_tween.tween_property(countdown_label, "scale", Vector2.ONE, 0.25).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	count_tween.tween_property(countdown_label, "modulate:a", 1.0, 0.1)
+	if hold_seconds > 0:
+		count_tween.chain().tween_interval(hold_seconds)
+		count_tween.chain().tween_property(countdown_label, "modulate:a", 0.0, 0.3)
+		count_tween.chain().tween_callback(countdown_label.hide)
+
 func _apply_practice_range() -> void:
 	var start_beat : float = Globals.practice_start
 	var end_beat : float = Globals.practice_end
@@ -103,6 +185,9 @@ func toggle_hud(paused: bool) -> void:
 	
 func _on_pause_visibility_changed() -> void:
 	toggle_hud(pause_menu.visible)
+	if pause_menu.visible:
+		_countdown_away()
+		_fade_dim(0.0, 0.25)
 
 func multiplier() -> int:
 	return min(1 + combo / 10, 4)
@@ -131,6 +216,7 @@ func flash_screen() -> void:
 		screen_flash = 0.4
 
 func _process(delta: float) -> void:
+	_update_countdown()
 	if Globals.random_bpm == true:
 		timer += delta
 	if timer >= 0.5:
@@ -296,6 +382,8 @@ func _handle_lane_press(lane: int) -> void:
 	print(score)
 
 func _unhandled_key_input(event: InputEvent) -> void:
+	if not $Conductor.running:
+		return
 	for lane in 4:
 		var key = str(lane + 1)
 		if event.is_action_pressed(key):
